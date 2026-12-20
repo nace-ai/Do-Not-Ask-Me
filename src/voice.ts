@@ -59,13 +59,15 @@ export const STREAK = 'Three nudges in a row. Letting this one through, in case 
 export const ORDERS =
   'Do not ask me. Go with what you would recommend, say in one line what you assumed, and keep going until the task is done. ' +
   'Stop for me only if you need something only I have or can do (a key, a login, a sudo command), ' +
-  'or before anything irreversible or outward-facing (deleting data, force-pushing, merging, deploying, publishing, messaging people, spending money).';
+  'before anything irreversible or outward-facing (deleting data, force-pushing, merging, deploying, publishing, messaging people, spending money), ' +
+  'or before a step that I, in this session, or the project instructions (AGENTS.md and the like) said to check with me or wait for my approval on. That request still stands.';
 
 /** Added to the system prompt while do-not-ask-me is on. */
 export const PROMPT = `The user runs do-not-ask-me: they do not want to be asked. Do not stop to ask for approval, confirmation or a choice. Pick what you would recommend, say in one line what you assumed, and keep going until the task is done.
 Stop and ask only when:
 - you need something only the user has or can do: a key, a password, a login, a sudo command, a click in a console only they can reach, or a fact that is nowhere in reach;
-- the next step is irreversible or reaches outside this machine: deleting data, force-pushing, merging, deploying, publishing or releasing, messaging people, spending money.`;
+- the next step is irreversible or reaches outside this machine: deleting data, force-pushing, merging, deploying, publishing or releasing, messaging people, spending money;
+- the user, in this session or in the project instructions (AGENTS.md and the like), asked you to check with them or wait for their approval before this step. do-not-ask-me does not cancel such a request.`;
 
 let turn = Math.floor(Math.random() * STINGS.length);
 /** The next sting: every one before any repeats. */
@@ -88,11 +90,13 @@ export function trouble(e: unknown): { kind: string; text: string } {
   if (code === '402' || /credit|balance|billing|payment/i.test(said))
     return { kind: 'credit', text: `do-not-ask-me: Drex says ${said}. Questions reach you until it's sorted: https://console.nace.ai/dashboard` };
   if (code === '429') return { kind: 'busy', text: 'do-not-ask-me: Drex is rate-limiting this key, so some questions reach you for now.' };
+  if (e instanceof SyntaxError || /unreadable|unanswered/.test(m))
+    return { kind: 'malformed', text: "do-not-ask-me: Drex sent an answer it couldn't read, so that question is yours." };
   if (name === 'TimeoutError') return { kind: 'slow', text: 'do-not-ask-me: Drex took too long, so that question is yours. A slow network, probably.' };
   if (code) return { kind: `http${code}`, text: `do-not-ask-me: Drex answered ${code} (${said.slice(0, 120)}), so that question is yours.` };
   return { kind: 'offline', text: `do-not-ask-me: Drex couldn't be reached (${said.slice(0, 120)}), so questions reach you until it can.` };
 }
 
 export const NO_KEY =
-  'do-not-ask-me: no DREX_API_KEY, so I can only tell the agent to stop asking. With a key, Drex reads every turn that ends and sends the pointless questions back. ' +
+  'do-not-ask-me: no DREX_API_KEY, so it stays out of the way: the agent is not told to stop asking, and every question reaches you. With a key, Drex reads every turn that ends and sends the pointless questions back. ' +
   'Get one at https://console.nace.ai/dashboard, under API Keys, then export DREX_API_KEY=…';

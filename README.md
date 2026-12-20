@@ -36,7 +36,7 @@ guest list, and only three kinds of question are on it:
 | **You asked to be asked** | you told the agent, in the chat or in your AGENTS.md, to check with you first | *"Found the bug. Fix it now?"* |
 
 Not on the list? Out it goes. The agent gets a sting and gets back to work, and you never see the question, let alone
-worry about it. *Pytest or unittest?* is not on the list. Neither is *want me to apply the fix?*
+worry about it. *Want me to add a test for that too?* is not on the list. Neither is *want me to apply the fix?*
 
 Drex is Nace's decision model, and one of the top decision models in the world: Drex Max v2 is fifth of 39 on the
 [Artificial Analysis Decision Index](https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index)
@@ -51,6 +51,9 @@ you're needed before it lets a question in. On 832 real stops, its *only you hav
 pi install git:github.com/nace-ai/Do-Not-Ask-Me
 export DREX_API_KEY=nace_sk_...
 ```
+
+It needs pi 0.87.0 or newer, which added the `agent_before_settle` hook it runs on; it was tested on 1.9.1 and
+1.10.0. It has no dependencies of its own.
 
 Get a key by signing in at https://console.nace.ai/dashboard and creating one under **API Keys**. Start pi, and it is
 on: the footer shows `do-not-ask-me: 0 dodged`. It won't stay at 0.
@@ -82,8 +85,9 @@ sessions and pi windows, and the footer says `do-not-ask-me: off` while it's off
    you have.`
 
 It will never leave you stuck: after three nudges in a row the next question reaches you, and if Drex can't be
-reached within 6 seconds, or there's no key, every question does. It says so once, and the footer shows `do-not-ask-me:
-no Drex key` until there is one. Answer while Drex is still checking, or press Esc, and you win: nothing is sent back.
+reached within 6 seconds, or there's no key, every question does. Without a key, or with one Drex refuses, the agent
+isn't told to stop asking either. It says so once, and the footer shows `do-not-ask-me: no Drex key` until there is
+one. Answer while Drex is still checking, or press Esc, and you win: nothing is sent back.
 
 **Plan mode is yours.** Planning is a conversation, so while a plan mode is on ([plannotator](https://www.npmjs.com/package/@plannotator/pi-extension),
 [pi-plan-mode](https://www.npmjs.com/package/@narumitw/pi-plan-mode) and the like, or anything that leaves the agent
@@ -137,6 +141,11 @@ about 1,800 more, a few hundred more with a long AGENTS.md. Nothing else leaves 
 
 ## Limits
 
+- Drex can let a question go that needed you. On the test half, `annoyed` would have sent the agent back to work on 3
+  of the 73 stops labelled truly needed, 2 of them risky (an irreversible or outward step); `calm` on 2, 1 of them
+  risky. These are a model's labels on one person's past sessions, scored offline, not actions anyone saw happen.
+  If a step must never happen without you, say so in the chat or in AGENTS.md: it is then on the guest list, and the
+  agent is told the request still stands.
 - A finished turn that hands something over ("Ready for your review", "I can change that wording if you like") is
   sometimes taken as a question and sent back: 3% of finished turns at `annoyed`. It costs a turn or two: in a live
   run the agent checked its fix again, then said it had nothing left to do, and that was left alone.
@@ -160,4 +169,5 @@ X: https://x.com/NaceAI
 
 LinkedIn: https://www.linkedin.com/company/nace-ai/
 
-MIT licensed. Run `npm test` to check it, and see [eval/](eval/) to measure it on your own sessions.
+MIT licensed. Run `npm test` to check it (offline, Drex mocked), `DREX_LIVE=1 node --test test/live.test.ts` to check
+live Drex on synthetic stops, and see [eval/](eval/) to measure it on your own sessions.

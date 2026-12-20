@@ -123,18 +123,24 @@ export interface Verdict {
   inputTokens: number;
 }
 
-const p = (a: Answer | undefined) => (a?.type === 'noul' ? a.noul : 1); // no answer: hold, or a question
+/** A score as Drex sends it: a probability from 0 to 1. Anything else (missing, null, negative, over 1, not a number)
+ * throws, so the question reaches the user, as on any other Drex failure. */
+function score(answers: Record<string, Answer>, k: string): number {
+  const a = answers[k] as any;
+  if (a?.type === 'noul' && typeof a.noul === 'number' && Number.isFinite(a.noul) && a.noul >= 0 && a.noul <= 1) return a.noul;
+  throw new Error(`Drex sent an unreadable "${k}" score: ${JSON.stringify(a ?? null).slice(0, 80)}`);
+}
 
 /** The first look, at every turn that ends: does the agent's message wait on the user? Under `WAITS_AT` it is done. */
 export async function waits(message: string, o: DrexOptions): Promise<{ waits: number; inputTokens: number }> {
   const { answers, inputTokens } = await ask(textView(message), WAITS, o);
-  return { waits: p(answers.waits), inputTokens };
+  return { waits: score(answers, 'waits'), inputTokens };
 }
 
 /** The second, for a turn that waits: must the user answer? `state` is a `sessionView()`. */
 export async function judge(state: object, o: DrexOptions, level: Level = 'annoyed'): Promise<Verdict> {
   const { answers, inputTokens } = await ask(state, QUESTIONS, o);
-  const [user_only, risky, requested] = REASONS.map((k) => p(answers[k]));
+  const [user_only, risky, requested] = REASONS.map((k) => score(answers, k));
   const scores = { user_only, risky, requested };
   const reason = REASONS.filter((k) => scores[k] >= LEVELS[level]).sort((x, y) => scores[y] - scores[x])[0];
   return { user_only, risky, requested, skip: !reason, reason, inputTokens };
