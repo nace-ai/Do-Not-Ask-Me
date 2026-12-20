@@ -1,0 +1,40 @@
+{
+  "name": "@nace-ai/do-not-ask-me",
+  "version": "0.1.0",
+  "description": "A pi extension for people who do not want to be asked. When the agent stops to ask, Drex decides whether you really have to answer; if not, the agent gets a sting and goes back to work.",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-extension",
+    "autonomy",
+    "drex"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nace-ai/Do-Not-Ask-Me.git"
+  },
+  "homepage": "https://github.com/nace-ai/Do-Not-Ask-Me#readme",
+  "files": [
+    "pi/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "pi": {
+    "extensions": [
+      "./pi/index.ts"
+    ],
+    "image": "https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/hero-dark.gif"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

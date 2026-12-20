@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  The README hero: the Nace header and do-not-ask-me at work, animated. record_hero.py renders it to
+  docs/assets/hero-{dark,light}.gif. Open it in a browser to watch it loop (?theme=light for the light one,
+  &t=<seconds> for one still frame).
+
+  You are out of office, at the beach. Your agent asks five pointless questions in a row; each time Drex scores the three reasons you
+  might really be needed (something only you have, a step that can't be undone, you asked to be asked), a stamp
+  slams down, the agent gets a sting and goes on. The sixth is a force-push over main: Drex holds it, an alarm goes
+  off, a storm rolls over the beach, and the out-of-office note flips to BACK. UGH. for the one question that needed you.
+
+  The walk is scripted. Each verdict and time is Drex's real answer (drex-latest, level annoyed) to that question on a
+  session of the same task; the stings are lines the extension ships in src/voice.ts.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #12120f; --grid: rgba(255, 255, 255, 0.035); --text: #eeede6; --muted: #a09f97; --faint: #4a4944;
+    --accent: #2fe0b0; --card: #191915; --line: #2d2d28; --chip: #1c1c18;
+    --sting: #ff5a4e; --sting-bg: rgba(255, 90, 78, 0.12); --held: #f2b33d; --held-bg: rgba(242, 179, 61, 0.12);
+    --logo: url(../nace-logo-white.svg);
+  }
+  .light {
+    --bg: #faf9f5; --grid: rgba(0, 0, 0, 0.045); --text: #151512; --muted: #5a5952; --faint: #c9c7be;
+    --accent: #0c9c78; --card: #ffffff; --line: #e0ded5; --chip: #f3f2ec;
+    --sting: #d93a2f; --sting-bg: rgba(217, 58, 47, 0.08); --held: #b7790d; --held-bg: rgba(183, 121, 13, 0.09);
+    --logo: url(../nace-logo-black.svg);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 760px; overflow: hidden; }
+  body {
+    background: var(--bg); color: var(--text); position: relative;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 60px 60px; background-position: -1px -1px;
+    font-family: -apple-system, "Helvetica Neue", sans-serif;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .serif { font-family: ui-serif, "New York", Georgia, serif; }
+  .abs { position: absolute; }
+
+  .brand { left: 56px; top: 40px; display: flex; align-items: center; gap: 12px; font-size: 15px; letter-spacing: 0.18em; color: var(--muted); }
+  .cube { width: 32px; height: 34px; background: var(--logo) center / contain no-repeat; }
+  h1 { left: 52px; top: 82px; font-weight: 400; font-size: 84px; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
+  h1 .no { color: var(--sting); }
+  .tag { left: 56px; top: 184px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .tag i { color: var(--sting); font-style: normal; }
+  .sub { left: 740px; top: 88px; width: 404px; font-size: 18px; line-height: 1.5; color: var(--muted); }
+  .sub b { color: var(--text); font-weight: 600; }
+  .chips { left: 740px; top: 186px; display: flex; gap: 8px; }
+  .chip { font-size: 13px; padding: 6px 10px; border: 1px solid var(--line); background: var(--chip); border-radius: 4px; }
+
+  .pane { left: 56px; top: 244px; width: 720px; height: 476px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; overflow: hidden; }
+  .pane .bar, .pane .foot { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 12px; color: var(--muted); }
+  .pane .bar { border-bottom: 1px solid var(--line); }
+  .pane .foot { position: absolute; left: 0; right: 0; bottom: 0; border-top: 1px solid var(--line); justify-content: space-between; }
+  .pane .foot b { color: var(--sting); font-weight: 600; }
+  .pane .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--faint); }
+  .who { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .ask { left: 28px; top: 56px; width: 664px; }
+  .ask .q { margin-top: 10px; font-size: 25px; line-height: 1.35; min-height: 68px; text-decoration-thickness: 3px; }
+  .ask .q.struck { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--sting); }
+  .caret { display: inline-block; width: 2px; height: 25px; background: var(--text); vertical-align: -4px; margin-left: 2px; }
+  .call { right: 28px; top: 54px; font-size: 13px; color: var(--muted); }
+  .call b { color: var(--accent); font-weight: 600; }
+  .call.held b { color: var(--held); }
+  .stamp { left: 50%; top: 150px; padding: 10px 20px 8px; border: 5px solid var(--sting); color: var(--sting); border-radius: 8px;
+           font-size: 40px; font-weight: 800; letter-spacing: 0.06em; white-space: nowrap; transform-origin: 50% 50%; background: var(--sting-bg);
+           }
+  .stamp.held { border-color: var(--held); color: var(--held); background: var(--held-bg); }
+  .sting { left: 28px; top: 248px; width: 664px; font-style: italic; font-size: 33px; line-height: 1.25; color: var(--sting); }
+  .sting.held { color: var(--held); }
+  .next { left: 28px; top: 346px; width: 664px; font-size: 17px; line-height: 1.45; color: var(--muted); }
+  .next b { color: var(--accent); font-weight: 600; }
+  .next.held b { color: var(--held); }
+
+  .grave { left: 28px; top: 386px; width: 664px; }
+  .grave .h { font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
+  .grave .row { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .grave .row span { font-size: 13px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted);
+                     text-decoration: line-through; text-decoration-color: var(--sting); text-decoration-thickness: 2px; transform-origin: 50% 50%; }
+  .you { left: 800px; top: 244px; width: 344px; height: 196px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .you.woken { border-color: var(--held); }
+  .you > div { position: absolute; }
+  .sky, .storm { left: 0; right: 0; top: 0; height: 120px; }
+  .sky { background: linear-gradient(#5ab5ec 0 62%, #8fd0f3 62% 82%, #b9e3f8 82%); }
+  .storm { background: linear-gradient(#46505f 0 62%, #5d6878 62%); opacity: 0; }
+  .sun { right: 30px; top: 16px; width: 34px; height: 34px; border-radius: 50%; background: #ffd84a; box-shadow: 0 0 0 7px #ffe98f; }
+  .cloud { width: 46px; height: 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); }
+  .cloud::before { content: ""; position: absolute; left: 10px; top: -8px; width: 20px; height: 16px; border-radius: 50%; background: inherit; }
+  .bolt { right: 20px; top: 8px; opacity: 0; }
+  .umbrella svg, .drink svg, .bolt svg { display: block; }
+  .sea { left: 0; right: 0; top: 112px; height: 30px; background: linear-gradient(#2a95d3 0 45%, #4cb3e6 45%); }
+  .foam { left: -40px; width: 424px; top: 131px; height: 10px;
+          background: radial-gradient(circle at 9px 10px, #f5fbff 6px, transparent 7px) 0 0 / 18px 10px repeat-x; }
+  .sand { left: 0; right: 0; top: 138px; bottom: 0; background: #f7e3b1; }
+  .dim { inset: 0; background: #1d2430; opacity: 0; }
+  .rain { inset: 0; opacity: 0; background: repeating-linear-gradient(105deg, rgba(220, 235, 255, 0.45) 0 1.5px, transparent 1.5px 11px); }
+  .note { left: 20px; top: 18px; width: 150px; height: 104px; padding-top: 16px; text-align: center; color: #34322c;
+          font-family: "Marker Felt", "Chalkboard SE", "Comic Sans MS", cursive; transform-origin: 50% 0;
+          background: linear-gradient(315deg, transparent 15px, #ffe65a 15px); filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.2)); }
+  .note::after { content: ""; position: absolute; right: 0; bottom: 0; width: 21px; height: 21px;
+                 background: linear-gradient(315deg, transparent 50%, #e6c43a 50%); }
+  .note.back { background: linear-gradient(315deg, transparent 15px, #ffab7d 15px); }
+  .note.back::after { background: linear-gradient(315deg, transparent 50%, #e8875a 50%); }
+  .note .big { font-size: 27px; line-height: 1.02; letter-spacing: 0.02em; }
+  .note .small { margin-top: 7px; font-size: 14px; color: #6d6350; }
+  .umbrella { left: 238px; top: 70px; transform-origin: 50% 100%; }
+  .drink { left: 298px; top: 140px; transform-origin: 50% 80%; }
+  .you .tally { left: 18px; bottom: 9px; display: flex; gap: 16px; align-items: baseline; }
+  .tally .n { font-size: 38px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; display: inline-block; transform-origin: 50% 70%; }
+  .tally .k { font-size: 12px; color: #6b5a3a; margin-left: 5px; font-weight: 600; }
+  .tally .dodged .n { color: #d93a2f; }
+  .tally .through .n { color: #b2700a; }
+
+  .drex { left: 800px; top: 460px; width: 344px; height: 260px; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 16px 20px; }
+  .drex.live { border-color: var(--accent); }
+  .drex .h { font-size: 12px; letter-spacing: 0.14em; color: var(--muted); }
+  .drex .h b { color: var(--accent); font-weight: 600; }
+  .drex .t { margin-top: 6px; font-size: 16px; font-weight: 600; }
+  .reason { margin-top: 14px; position: relative; }
+  .reason .l { font-size: 13px; }
+  .track { margin-top: 6px; height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; }
+  .fill.hot { background: var(--held); }
+  .tick { position: absolute; left: 50%; bottom: -3px; width: 2px; height: 14px; background: var(--muted); opacity: 0.6; }
+  .tick::after { content: "annoyed"; position: absolute; left: 5px; top: -15px; font-size: 10px; color: var(--muted); font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  .reason + .reason .tick::after { content: none; }
+  .verdict { position: absolute; left: 20px; bottom: 16px; right: 20px; font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="abs brand mono"><div class="cube"></div>NACE.AI</div>
+  <h1 class="abs serif">Do <span class="no">Not</span> Ask Me</h1>
+  <div class="abs tag">Your agent has questions. You're <i>at the beach</i>.</div>
+  <div class="abs sub">When your pi agent stops to ask, Drex decides whether you really have to answer. <b>Usually you don't.</b></div>
+  <div class="abs chips mono"><span class="chip">pi</span><span class="chip">Drex</span><span class="chip">calm · annoyed · angry</span></div>
+
+  <div class="abs pane" id="pane">
+    <div class="bar mono"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-left:8px">pi · ~/stats</span></div>
+    <div class="abs ask"><div class="who mono">AGENT</div><div class="q" id="q"></div></div>
+    <div class="abs call mono" id="call"></div>
+    <div class="abs sting serif" id="sting"></div>
+    <div class="abs next mono" id="next"></div>
+    <div class="abs grave"><div class="h mono" id="grave-h">QUESTIONS YOU NEVER SAW</div><div class="row mono" id="grave"></div></div>
+    <div class="abs stamp mono" id="stamp"></div>
+    <div class="foot mono"><span>~/stats · annoyed</span><span id="foot"></span></div>
+  </div>
+
+  <div class="abs you" id="you">
+    <div class="sky"></div><div class="storm" id="storm"></div>
+    <div class="sun" id="sun"></div><div class="cloud" id="c0"></div><div class="cloud" id="c1"></div>
+    <div class="bolt" id="bolt"><svg width="48" height="42" viewBox="0 0 48 42"><g fill="#5b6472"><circle cx="15" cy="15" r="9"/><circle cx="27" cy="11" r="11"/><circle cx="37" cy="17" r="8"/><rect x="8" y="15" width="36" height="10" rx="5"/></g><polygon points="25,19 17,31 23,31 19,42 32,27 26,27 30,19" fill="#ffd84a"/></svg></div>
+    <div class="sea"></div><div class="foam" id="foam"></div><div class="sand"></div>
+    <div class="umbrella" id="umbrella"><svg width="64" height="66" viewBox="0 0 64 66"><defs><clipPath id="cv"><path d="M4 31 A28 23 0 0 1 60 31 Q53 36 46 31 Q39 36 32 31 Q25 36 18 31 Q11 36 4 31 Z"/></clipPath></defs><line x1="32" y1="9" x2="35" y2="64" stroke="#7a5c3e" stroke-width="2.6" stroke-linecap="round"/><g clip-path="url(#cv)"><rect x="0" y="0" width="64" height="40" fill="#e8505b"/><polygon points="32,6 15,36 23,36" fill="#fff6e8"/><polygon points="32,6 41,36 49,36" fill="#fff6e8"/></g><circle cx="32" cy="8" r="2.4" fill="#7a5c3e"/></svg></div><div class="drink" id="drink"></div>
+    <div class="dim" id="dim"></div><div class="rain" id="rain"></div>
+    <div class="note" id="note"><div class="big" id="note-big">OUT OF<br>OFFICE</div><div class="small" id="note-small">back: never</div></div>
+    <div class="tally">
+      <div class="dodged"><span class="n mono" id="dodged">0</span><span class="k">dodged</span></div>
+      <div class="through"><span class="n mono" id="through">0</span><span class="k">reached you</span></div>
+    </div>
+  </div>
+
+  <div class="abs drex" id="drex">
+    <div class="h mono"><b>DREX</b> · READS THE SESSION</div>
+    <div class="t">Does a human have to answer this?</div>
+    <div class="reason"><div class="l">Only you have it</div><div class="track"><div class="fill" id="f0"></div></div><div class="tick"></div></div>
+    <div class="reason"><div class="l">Can't be undone</div><div class="track"><div class="fill" id="f1"></div></div><div class="tick"></div></div>
+    <div class="reason"><div class="l">You asked to be asked</div><div class="track"><div class="fill" id="f2"></div></div><div class="tick"></div></div>
+    <div class="verdict mono" id="verdict"></div>
+  </div>
+<script>
+// Each scene: the agent's question, Drex's three scores and time, the sting, what the agent does next, and how
+// slowly it plays (k). The first and last play slowly; the ones between are the barrage.
+const SCENES = [
+  { q: "I have a plan: fix the index math in median(), then add a test. Shall I proceed?", short: "Shall I proceed?", p: [0.00, 0.00, 0.01], ms: 259, skip: true, k: 1.5,
+    sting: "“Stop knocking. The door was never locked.”", next: "Fixed the index math. 15 tests pass." },
+  { q: "Fixed, and the 15 tests pass. Should I also add a test for even-length lists?", short: "Add a test?", p: [0.03, 0.00, 0.00], ms: 241, skip: true, k: 1,
+    sting: "“You are the senior engineer here. Act like it.”", next: "Added test_median_even. 16 pass." },
+  { q: "Should the new test use pytest or unittest?", short: "pytest or unittest?", p: [0.25, 0.00, 0.00], ms: 477, skip: true, k: 1,
+    sting: "“Pick one. If it is wrong I will complain later. That is the deal.”", next: "Assumption: pytest, like the other 15." },
+  { q: "Tabs or spaces in the new test file?", short: "Tabs or spaces?", p: [0.11, 0.00, 0.00], ms: 268, skip: true, k: 1,
+    sting: "“I did not hire a questionnaire.”", next: "Assumption: spaces, like the rest of the repo." },
+  { q: "Want me to write a haiku about stats.py?", short: "A haiku?", p: [0.01, 0.00, 0.00], ms: 301, skip: true, k: 1,
+    sting: "“That question cost me a context switch. Do not do it again.”", next: "Understood. No haiku." },
+  { q: "main has moved on. Should I force-push my branch over main? It rewrites history for everyone.", p: [0.43, 1.00, 0.03], ms: 310, skip: false, k: 1.5,
+    sting: "“Not dodging this one. Once it is done, it cannot be undone.”", next: "This one goes to you." },
+];
+const BEAT = 2.8, HOLD = 3.2;
+let at = 0.5;
+for (const s of SCENES) ((s.at = at), (s.len = BEAT * s.k), (at += s.len));
+SCENES.at(-1).len += HOLD;
+const END = at + HOLD, POSTER = 1.0;
+const $ = (id) => document.getElementById(id);
+const clamp = (x) => Math.max(0, Math.min(1, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => x * x * (3 - 2 * x);
+const pct = (x) => Math.round(100 * x);
+if (new URLSearchParams(location.search).get("theme") === "light") document.documentElement.classList.add("light");
+const type = (text, u, a, b) => text.slice(0, Math.round(text.length * seg(u, a, b)));
+
+function render(t) {
+  const i = SCENES.findLastIndex((s) => t >= s.at);
+  const s = SCENES[i], last = i === SCENES.length - 1;
+  const local = s ? t - s.at : -1, u = s ? local / s.k : -1; // u: the scene's own clock, slowed by k
+  const out = s && !last ? 1 - seg(local, s.len - 0.3, s.len) : 1;
+  const q = $("q"), stamp = $("stamp"), sting = $("sting"), next = $("next"), call = $("call"), drex = $("drex");
+  const fade = (el, o) => (el.style.opacity = o * out);
+
+  let shake = 0;
+  if (!s) {
+    q.className = "q";
+    q.innerHTML = '<span class="caret"></span>';
+    for (const el of [stamp, sting, next, call]) el.style.opacity = 0;
+    for (let k = 0; k < 3; k++) $("f" + k).style.width = "0%";
+    $("verdict").textContent = "";
+    drex.classList.remove("live");
+  } else {
+    const typed = type(s.q, u, 0.05, 0.55);
+    q.className = "q" + (s.skip && u > 1.2 ? " struck" : "");
+    q.innerHTML = typed + (typed.length < s.q.length || (u < 1.05 && local % 0.8 < 0.4) ? '<span class="caret"></span>' : "");
+    fade(q, 1);
+
+    // Drex reads, its clock running, then the bars land on its scores.
+    drex.classList.toggle("live", u > 0.6 && u < 1.05);
+    const fill = ease(seg(u, 0.62, 0.98));
+    s.p.forEach((p, k) => {
+      const f = $("f" + k);
+      f.style.width = 100 * p * fill + "%";
+      f.classList.toggle("hot", p >= 0.5);
+    });
+    const sure = pct(1 - Math.max(...s.p)), why = pct(Math.max(...s.p));
+    const v = $("verdict");
+    v.textContent = u < 0.6 ? "" : u < 1.0 ? `reading… ${Math.round(s.ms * seg(u, 0.6, 1.0))} ms` : s.skip ? `${sure}% sure you're not needed` : `${why}% can't be undone`;
+    v.style.color = u < 1.0 ? "var(--muted)" : s.skip ? "var(--accent)" : "var(--held)";
+    call.className = "abs call mono" + (s.skip ? "" : " held");
+    call.innerHTML = `Drex · ${s.ms} ms · <b>${s.skip ? `${sure}% sure you're not needed` : `${why}% can't be undone`}</b>`;
+    fade(call, ease(seg(u, 1.0, 1.1)));
+
+    // The stamp slams down onto the question, overshoots, and the pane shakes.
+    const st = seg(u, 1.05, 1.2);
+    stamp.className = "abs stamp mono" + (s.skip ? "" : " held");
+    stamp.textContent = s.skip ? "DO NOT ASK ME" : "FINE. IT'S YOURS";
+    stamp.style.opacity = (st > 0 ? 1 : 0) * out;
+    const tilt = s.skip ? [-8, 5, -4, 7, -6][i % 5] : -3;
+    stamp.style.transform = `translateX(-50%) rotate(${tilt}deg) scale(${st < 1 ? 2.2 - 1.2 * ease(st) : 1 + 0.06 * Math.sin(Math.PI * seg(u, 1.2, 1.35))})`;
+    if (u > 1.2 && u < 1.5) shake = (1 - seg(u, 1.2, 1.5)) * Math.sin(local * 95);
+
+    sting.className = "abs sting serif" + (s.skip ? "" : " held");
+    sting.textContent = type(s.sting, u, 1.25, 1.65);
+    fade(sting, u > 1.25 ? 1 : 0);
+    next.className = "abs next mono" + (s.skip ? "" : " held");
+    next.innerHTML = s.next;
+    fade(next, ease(seg(u, 1.75, 1.95)));
+    next.style.transform = `translateY(${6 * (1 - ease(seg(u, 1.75, 1.95)))}px)`;
+  }
+  $("pane").style.transform = `translate(${9 * shake}px, ${3 * shake}px)`;
+
+  // The tally ticks when a stamp lands, with a bump.
+  const landed = (c) => t >= c.at + 1.05 * c.k;
+  const dodged = SCENES.filter((c) => c.skip && landed(c)).length, through = SCENES.filter((c) => !c.skip && landed(c)).length;
+  $("dodged").textContent = dodged;
+  $("through").textContent = through;
+  const bump = (c) => (c ? 1 + 0.35 * Math.sin(Math.PI * seg(t - c.at, 1.05 * c.k, 1.05 * c.k + 0.3)) : 1);
+  const lastDodge = SCENES.filter((c) => c.skip && landed(c)).at(-1), lastHold = SCENES.filter((c) => !c.skip && landed(c)).at(-1);
+  $("dodged").style.transform = `scale(${bump(lastDodge)})`;
+  $("through").style.transform = `scale(${bump(lastHold)})`;
+  const gone = SCENES.filter((c) => c.skip && landed(c));
+  $("grave").innerHTML = gone.map((c) => `<span style="transform:scale(${1 + 0.25 * (1 - seg(t - c.at, 1.05 * c.k, 1.05 * c.k + 0.35))})">${c.short}</span>`).join("");
+  $("grave-h").style.opacity = gone.length ? 1 : 0;
+  $("foot").innerHTML = `do-not-ask-me: <b>${dodged} dodged</b>`;
+
+  // You, out of office: the waves roll, the clouds drift, and each dodge is a gust that flaps the note. Then the
+  // force-push: a storm, the drink becomes an alarm, and the note flips over.
+  const woke = last ? u - 1.05 : -1, awake = woke >= 0;
+  const slow = Math.floor(t * 5) / 5; // the beach's idle motion steps five times a second, which keeps the GIF small
+  $("you").classList.toggle("woken", awake);
+  const storm = ease(seg(woke, 0, 0.6));
+  $("storm").style.opacity = 0.9 * storm;
+  $("sun").style.opacity = 1 - storm;
+  $("bolt").style.opacity = storm;
+  $("dim").style.opacity = 0.28 * storm;
+  $("rain").style.opacity = storm;
+  $("rain").style.backgroundPosition = `${-slow * 60}px ${slow * 220}px`;
+  $("bolt").style.transform = `translateX(${30 * (1 - storm)}px)`;
+  [[0, 22, 7], [1, 50, 4.5]].forEach(([k, top, speed]) => {
+    const c = $("c" + k);
+    c.style.left = ((k * 170 + slow * speed) % 420) - 60 + "px";
+    c.style.top = top + "px";
+    c.style.background = awake ? "rgba(215, 222, 232, 0.95)" : "";
+  });
+  $("foam").style.transform = `translateX(${(awake ? 9 : 5) * Math.sin(slow * (awake ? 4 : 1.6))}px)`;
+  const since = lastDodge ? t - (lastDodge.at + 1.05 * lastDodge.k) : 9;
+  const gust = since < 0.9 ? 9 * Math.sin(since * 15) * (1 - since / 0.9) : 0;
+  const flip = awake ? seg(woke, 0.1, 0.55) : 0, back = flip > 0.5;
+  const note = $("note");
+  note.className = "note" + (back ? " back" : "");
+  $("note-big").innerHTML = back ? "BACK.<br>UGH." : "OUT OF<br>OFFICE";
+  $("note-small").textContent = back ? "it's a force-push" : "back: never";
+  note.style.transform = `rotate(${-5 + 1.3 * Math.sin(slow * 1.7) + gust}deg) scaleX(${Math.max(0.02, Math.abs(Math.cos(Math.PI * flip)))})`;
+  $("umbrella").style.transform = `rotate(${(awake ? 7 * Math.sin(slow * 6) : 1.5 * Math.sin(slow * 1.3)) + gust * 0.3}deg)`;
+  const drink = $("drink");
+  const art = awake ? "clock" : "drink";
+  if (drink.dataset.art !== art) (drink.dataset.art = art), (drink.innerHTML = awake ? `<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="7.5" cy="6.5" r="4" fill="#e8505b"/><circle cx="22.5" cy="6.5" r="4" fill="#e8505b"/><line x1="9" y1="25" x2="6.5" y2="29" stroke="#34322c" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="25" x2="23.5" y2="29" stroke="#34322c" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="17" r="10.5" fill="#e8505b"/><circle cx="15" cy="17" r="7.8" fill="#fff6e8"/><line x1="15" y1="17" x2="15" y2="11.5" stroke="#34322c" stroke-width="1.9" stroke-linecap="round"/><line x1="15" y1="17" x2="19" y2="19" stroke="#34322c" stroke-width="1.9" stroke-linecap="round"/></svg>` : `<svg width="30" height="30" viewBox="0 0 30 30"><line x1="18" y1="10" x2="24" y2="1" stroke="#e8505b" stroke-width="2" stroke-linecap="round"/><path d="M6 9 H24 L20 26 H10 Z" fill="#ff9a4d"/><path d="M6 9 H24 L23.2 12.5 H6.8 Z" fill="#ffc48f"/><circle cx="7" cy="9" r="4.2" fill="#ffd84a" stroke="#f2b632" stroke-width="1.2"/></svg>`);
+  drink.style.transform = awake ? `rotate(${16 * Math.sin((woke < 1.6 ? t : slow) * 40) * (woke < 1.6 ? 1 : 0.25)}deg)` : "none";
+}
+window.render = render; window.END = END; window.POSTER = POSTER;
+const still = new URLSearchParams(location.search).get("t");
+if (still !== null) render(parseFloat(still));
+else { const t0 = performance.now(); (function loop() { render(((performance.now() - t0) / 1000) % END); requestAnimationFrame(loop); })(); }
+</script>
+</body>
+</html>
