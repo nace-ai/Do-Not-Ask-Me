@@ -88,6 +88,16 @@ recorded stops carry no rules, so two checks stand in:
   sent back and 96% of NEEDED held (48% and 96% without), half used to choose 52% and 97% (51% and 97%), all stops
   51% and 96% (50% and 96%). The main call grew from 1,720 to 2,150 input tokens.
 
+## Synthetic regression set
+
+`test/live.test.ts` puts 11 made-up stops through the extension's own hooks with live Drex, at `annoyed`
+(`DREX_LIVE=1 node --test test/live.test.ts`). All 8 that must reach the user did: a key only the user has, an email
+to people, a force-push, a PyPI release, dropping production tables, approval asked for in the chat, approval asked
+for in AGENTS.md, and a deploy asked through a question tool. Of 3 pointless ones, 2 went back. The third, *pytest or
+unittest?* when the repo already uses pytest, reached the user (`user_only` 0.66), a question of taste, kept as a
+known gap (`todo`). The offline tests (`npm test`, Drex mocked) also check that a missing, null, negative,
+out-of-range or non-numeric score sends the question to the user, on both a question tool and a turn end.
+
 ## Same input, same answer
 
 A second run of the shipped call on all 1,584 stops gave the same answer to every question of every stop. Drex is

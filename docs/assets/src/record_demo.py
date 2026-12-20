@@ -2,13 +2,14 @@
 
     uv run --with playwright python docs/assets/src/record_demo.py [--render]
 
-It makes a small Python project in a temp folder, installs this checkout into a fresh pi (its own
-PI_CODING_AGENT_DIR, with your pi auth.json copied in), opens pi in tmux and types the requests in PROMPTS into it,
+It makes a small Python project in a new private temp folder, installs this checkout into a fresh pi there (its own
+PI_CODING_AGENT_DIR, with no credentials copied in), opens pi in tmux and types the requests in PROMPTS into it,
 taking the screen with its colours as it goes. The model and Drex answer live, so every take differs: watch the GIF
 before you commit it. Waits for the model are sped up; what do-not-ask-me shows stays on screen. Each frame is drawn
 in Google Chrome ($CHROME, else macOS's path) and the GIF is put together with ImageMagick's `magick`.
-Needs DREX_API_KEY and tmux. The take is kept in /private/tmp/pi-demo/frames.json: `--render` draws the GIF from
-it again without a new take. Not a test.
+Needs DREX_API_KEY, OPENROUTER_API_KEY (the model runs on OpenRouter) and tmux. Both keys reach pi through the
+environment, never a command line, and the temp folder is deleted on exit. The take (screen text only) is kept in
+$TMPDIR/do-not-ask-me-demo-take.json: `--render` draws the GIF from it again without a new take. Not a test.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import html
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -72,40 +74,38 @@ if __name__ == "__main__":
 '''
 
 
-def tmux(*args: str, check: bool = True) -> str:
-    return subprocess.run(["tmux", "-L", SOCKET, *args], capture_output=True, text=True, check=check).stdout
+TAKE = Path(tempfile.gettempdir()) / "do-not-ask-me-demo-take.json"
+
+
+def tmux(*args: str, check: bool = True, env: dict | None = None) -> str:
+    return subprocess.run(["tmux", "-L", SOCKET, *args], capture_output=True, text=True, check=check, env=env).stdout
 
 
 def screen() -> str:
     return tmux("capture-pane", "-p", "-e", "-t", "demo")
 
 
-def setup() -> Path:
-    root = Path("/private/tmp/pi-demo")  # short, and already a real path, so the footer can show ~/stats
-    shutil.rmtree(root, ignore_errors=True)
+def setup(root: Path) -> None:
+    """`root` is a fresh private temp folder, a real path so the footer can show ~/stats."""
     agent, home = root / "agent", root / "home"
     proj = home / "stats"
     proj.mkdir(parents=True)
     agent.mkdir()
-    shutil.copy(Path.home() / ".pi/agent/auth.json", agent / "auth.json")
     (agent / "settings.json").write_text(json.dumps({"quietStartup": True, "radiusIntroShown": True}))
     (home / ".gitconfig").write_text("[user]\n\tname = You\n\temail = you@example.com\n")
     (proj / "stats.py").write_text(STATS_PY)
     (proj / "test_stats.py").write_text(TEST_PY)
     (proj / "AGENTS.md").write_text(AGENTS_MD)
-    env = {**os.environ, "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent)}
+    # The keys come from this process's environment; tmux's server inherits it, and pi inherits from the server.
+    env = {**os.environ, "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_SKIP_VERSION_CHECK": "1", "COLORTERM": "truecolor"}
     for cmd in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-qm", "stats"]):
         subprocess.run(cmd, cwd=proj, env=env, check=True)
     subprocess.run(["pi", "install", str(REPO)], env=env, check=True, capture_output=True)
     conf = root / "tmux.conf"
     conf.write_text('set -g default-terminal "tmux-256color"\nset -as terminal-features ",*:RGB"\nset -g extended-keys on\nset -g extended-keys-format csi-u\nset -g status off\n')
-    command = (
-        f"cd {proj} && env HOME={home} PI_CODING_AGENT_DIR={agent} PI_SKIP_VERSION_CHECK=1 COLORTERM=truecolor "
-        f"DREX_API_KEY={os.environ['DREX_API_KEY']} pi --no-skills --model {MODEL}"
-    )
+    command = f"cd {shlex.quote(str(proj))} && exec pi --no-skills --provider openrouter --model {MODEL}"
     tmux("kill-server", check=False)
-    tmux("-f", str(conf), "new-session", "-d", "-s", "demo", "-x", str(COLS), "-y", str(ROWS), command)
-    return root
+    tmux("-f", str(conf), "new-session", "-d", "-s", "demo", "-x", str(COLS), "-y", str(ROWS), command, env=env)
 
 
 def record() -> list[tuple[float, str, bool]]:
@@ -250,12 +250,15 @@ def timeline(frames: list[tuple[float, str, bool]]) -> list[tuple[str, int]]:
 
 
 def main() -> None:
-    take = Path("/private/tmp/pi-demo/frames.json")
     if "--render" in sys.argv:
-        frames = [tuple(f) for f in json.loads(take.read_text())]
+        frames = [tuple(f) for f in json.loads(TAKE.read_text())]
     else:
-        setup()
+        missing = [k for k in ("DREX_API_KEY", "OPENROUTER_API_KEY") if not os.environ.get(k)]
+        if missing:
+            sys.exit(f"record_demo.py needs {' and '.join(missing)} in the environment")
+        root = Path(tempfile.mkdtemp(prefix="dnam-demo-")).resolve()  # private to this user (mode 700)
         try:
+            setup(root)
             for _ in range(40):  # until pi has started
                 if "dodged" in screen():
                     break
@@ -264,7 +267,8 @@ def main() -> None:
             frames = record()
         finally:
             tmux("kill-server", check=False)
-        take.write_text(json.dumps(frames))
+            shutil.rmtree(root, ignore_errors=True)
+        TAKE.write_text(json.dumps(frames))
     shots = timeline(frames)
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         browser = p.chromium.launch(executable_path=CHROME)
@@ -284,7 +288,7 @@ def main() -> None:
         args += ["+dither", "-colors", "96", "+remap", "-layers", "Optimize", str(OUT)]
         subprocess.run(args, check=True)
     print(f"{OUT.name}: {len(shots)} frames, {sum(cs for _, cs in shots) / 100:.0f} s, {OUT.stat().st_size // 1024} KiB")
-    print(f"the take and its pi session are under {take.parent}; delete it when done")
+    print(f"the take is in {TAKE}, for --render")
 
 
 if __name__ == "__main__":

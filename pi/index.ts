@@ -154,7 +154,8 @@ export default async function (pi: ExtensionAPI) {
 
   pi.on('before_agent_start', async (e, ctx) => {
     rules = askRules(e.systemPromptOptions.contextFiles);
-    const rest = resting(ctx);
+    // Without Drex every question reaches the user, so the agent is not told to stop asking either.
+    const rest = resting(ctx) || !process.env.DREX_API_KEY || refused;
     status(ctx);
     if (rest) delete e.systemPromptOptions.sections[TYPE];
     else e.systemPromptOptions.sections[TYPE] = PROMPT;
@@ -183,7 +184,9 @@ export default async function (pi: ExtensionAPI) {
     const v = await decide(ctx, askToolText(e.input), true);
     if (!v) return;
     if (!v.skip) return void (ctx.hasUI && ctx.ui.notify(`ON THE LIST  ${pick(HELD[v.reason!])} (Drex: ${why(v)}%)`, 'info'));
-    return { block: true, reason: `DO NOT ASK ME. ${sting()} (Drex: ${said(v, stats.mode as Level).replace('you', 'me')})\n\n${ORDERS}` };
+    // The sting is for the user's screen. The agent gets plain orders, which keep any approval it was asked to get.
+    if (ctx.hasUI) ctx.ui.notify(`DO NOT ASK ME  ${sting()} (Drex: ${said(v, stats.mode as Level)})`, 'info');
+    return { block: true, reason: `do-not-ask-me: this question was not put to the user (Drex: ${said(v, stats.mode as Level).replace('you', 'them')}).\n\n${ORDERS}` };
   });
 
   pi.registerCommand(TYPE, {

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { CLIENT } from '../src/drex.ts';
+import { ORDERS, PROMPT, STINGS } from '../src/voice.ts';
 import { askRules, askToolText, sessionView } from '../src/judge.ts';
 import extension, { planning } from '../pi/index.ts';
 
@@ -12,12 +13,13 @@ const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.
 /** Drex as a stub: answers every question with `p[question] ?? 0.05`, but `waits` with 0.95 (the turn is a question),
  * and keeps what it was sent. */
 let sent: { headers: Record<string, string>; body: any }[] = [];
-function drex(p: Record<string, number> = {}) {
+/** `raw` replaces whole answers, as Drex might send them malformed. */
+function drex(p: Record<string, number> = {}, raw: Record<string, unknown> = {}) {
   sent = [];
   globalThis.fetch = (async (_url: string, init: any) => {
     const body = JSON.parse(init.body);
     sent.push({ headers: init.headers, body });
-    const answers = Object.fromEntries(Object.keys(body.questions).map((k) => [k, { type: 'noul', noul: p[k] ?? (k === 'waits' ? 0.95 : 0.05) }]));
+    const answers = Object.fromEntries(Object.keys(body.questions).map((k) => [k, k in raw ? raw[k] : { type: 'noul', noul: p[k] ?? (k === 'waits' ? 0.95 : 0.05) }]));
     return new Response(JSON.stringify({ answers, usage: { input_tokens: 1234 } }));
   }) as any;
 }
@@ -344,6 +346,64 @@ test('after /compact the view still has the task as first given', () => {
   assert.equal(v.task, 'port the CLI to Rust');
   assert.deepEqual(v.latest_user_messages, ['now add a --json flag']);
   assert.deepEqual(v.agent_actions_since_then, ['edit: main.rs']);
+});
+
+test('a missing, null, negative, out-of-range or non-numeric score lets the question reach the user', async () => {
+  const bad = [{ type: 'noul' }, { type: 'noul', noul: null }, { type: 'noul', noul: -0.2 }, { type: 'noul', noul: 1.5 }, { type: 'noul', noul: '0.1' }, { type: 'choice', choice: 'x' }, null];
+  const input = { questions: [{ question: 'Which test runner?', options: [{ label: 'node:test' }, { label: 'vitest' }] }] };
+  for (const k of ['risky', 'user_only', 'requested']) {
+    for (const answer of bad) {
+      const notes: string[] = [];
+      drex({}, { [k]: answer }); // every other score low: without the check, the question would be sent back
+      const { on } = await load();
+      assert.equal(await on.tool_call({ toolName: 'ask_user_question', input }, ctx(branch(''), notes)), undefined, `tool, ${k}: ${JSON.stringify(answer)}`);
+      assert.equal(await on.agent_before_settle(settle, ctx(branch('Want me to run it?'), notes)), undefined, `turn end, ${k}: ${JSON.stringify(answer)}`);
+      assert.match(notes[0], /couldn't read/);
+    }
+  }
+  for (const answer of bad) {
+    drex({}, { waits: answer });
+    const { on } = await load();
+    assert.equal(await on.agent_before_settle(settle, ctx(branch('Want me to run it?'))), undefined, `waits: ${JSON.stringify(answer)}`);
+    assert.equal(sent.length, 1, 'no second call after an unreadable first look');
+  }
+  drex({ risky: 0 }); // 0 and 1 are valid scores
+  const { on } = await load();
+  assert.equal((await on.agent_before_settle(settle, ctx(branch('Want me to run it?')))).continue, true);
+});
+
+test('what the agent is told keeps approvals it was asked to get, and carries no sting', async () => {
+  assert.match(PROMPT, /asked you to check with them or wait for their approval before this step/);
+  assert.match(ORDERS, /check with me or wait for my approval on\. That request still stands/);
+  drex();
+  const { on } = await load();
+  const notes: string[] = [];
+  const blocked = await on.tool_call({ toolName: 'ask_user_question', input: { question: 'Which?' } }, ctx(branch(''), notes));
+  const nudged = await on.agent_before_settle(settle, ctx(branch('Want me to run it?')));
+  for (const told of [blocked.reason, nudged.entries[0].content]) {
+    assert.ok(told.includes(ORDERS));
+    for (const s of STINGS) assert.ok(!told.includes(s), `no sting for the agent: ${s}`);
+  }
+  assert.ok(STINGS.some((s) => notes.some((n) => n.includes(s))), 'the sting is shown to the user');
+});
+
+test('without a key, or with a refused one, the agent is not told to stop asking', async () => {
+  const e = () => ({ systemPromptOptions: { sections: {} as Record<string, string> } });
+  delete process.env.DREX_API_KEY;
+  const keyless = await load();
+  const a = e();
+  await keyless.on.before_agent_start(a, ctx([]));
+  assert.equal(a.systemPromptOptions.sections['do-not-ask-me'], undefined);
+  process.env.DREX_API_KEY = 'nace_sk_bad';
+  globalThis.fetch = (async () => new Response(JSON.stringify({ error: { message: 'Invalid API key.' } }), { status: 401 })) as any;
+  const { on } = await load();
+  const b = e();
+  await on.before_agent_start(b, ctx([]));
+  assert.match(b.systemPromptOptions.sections['do-not-ask-me'], /do not want to be asked/);
+  await on.agent_before_settle(settle, ctx(branch('Want me to run it?')));
+  const c = e();
+  await on.before_agent_start(c, ctx([]));
+  assert.equal(c.systemPromptOptions.sections['do-not-ask-me'], undefined, 'refused: the section goes');
 });
 
 test('askToolText', () => {
