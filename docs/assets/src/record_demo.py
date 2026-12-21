@@ -30,7 +30,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 REPO = Path(__file__).resolve().parents[3]
-OUT = REPO / "docs/assets/demo.gif"
+OUT = REPO / "docs/assets/demo.gif"  # and demo.mp4 beside it, when ffmpeg is installed
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 # Haiku keeps offering after a sting; Sonnet learns after one and stops asking, which leaves little to show.
 MODEL = os.environ.get("DEMO_MODEL", "anthropic/claude-haiku-5.5")
@@ -287,6 +287,10 @@ def main() -> None:
         browser.close()
         args += ["+dither", "-colors", "96", "+remap", "-layers", "Optimize", str(OUT)]
         subprocess.run(args, check=True)
+    if shutil.which("ffmpeg"):  # the same take as MP4, for the pi package gallery (package.json's pi.video)
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(OUT), "-movflags", "+faststart", "-pix_fmt", "yuv420p",
+                        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-crf", "26", "-preset", "slow",
+                        str(OUT.with_suffix(".mp4"))], check=True)
     print(f"{OUT.name}: {len(shots)} frames, {sum(cs for _, cs in shots) / 100:.0f} s, {OUT.stat().st_size // 1024} KiB")
     print(f"the take is in {TAKE}, for --render")
 

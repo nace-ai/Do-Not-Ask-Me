@@ -6,8 +6,11 @@
     "pi-package",
     "pi",
     "pi-extension",
+    "pi-coding-agent",
+    "ask-user-question",
     "autonomy",
-    "drex"
+    "drex",
+    "nace"
   ],
   "license": "MIT",
   "repository": {
@@ -15,9 +18,13 @@
     "url": "git+https://github.com/nace-ai/Do-Not-Ask-Me.git"
   },
   "homepage": "https://github.com/nace-ai/Do-Not-Ask-Me#readme",
+  "bugs": {
+    "url": "https://github.com/nace-ai/Do-Not-Ask-Me/issues"
+  },
   "files": [
     "pi/",
     "src/",
+    "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
@@ -29,7 +36,8 @@
     "extensions": [
       "./pi/index.ts"
     ],
-    "image": "https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/hero-dark.gif"
+    "image": "https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/hero-dark.gif",
+    "video": "https://cdn.jsdelivr.net/gh/nace-ai/Do-Not-Ask-Me@main/docs/assets/demo.mp4"
   },
   "publishConfig": {
     "access": "public"

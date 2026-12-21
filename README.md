@@ -1,10 +1,11 @@
 <a href="https://nace.ai"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.gif">
-  <img src="docs/assets/hero-light.gif" alt="Do Not Ask Me, by Nace.AI. Your agent has questions. You're at the beach. You are out of office, shown as a sunny beach with a yellow sticky note: OUT OF OFFICE, back: never. A pi agent fixing stats.py stops to ask five times: shall I proceed, should I add a test, pytest or unittest, tabs or spaces, a haiku. Each time Drex reads the session in about a third of a second and scores three reasons you might be needed: only you have it, it cannot be undone, you asked to be asked. All score low, a red DO NOT ASK ME stamp slams down, the question is struck out, the agent gets a sting such as Stop knocking. The door was never locked, and gets on with it, and a gust flaps the note. The sixth question is a force-push over main: Drex scores it 100% cannot be undone, an amber FINE. IT'S YOURS stamp comes down, a storm rolls over the beach, the cocktail turns into a ringing alarm clock and the note flips over: BACK. UGH. The tally ends at 5 dodged and 1 reached you. The walk is scripted; each verdict is Drex's real answer.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/hero-dark.gif">
+  <img src="https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/hero-light.gif" alt="Do Not Ask Me, by Nace.AI. Your agent has questions. You're at the beach. You are out of office, shown as a sunny beach with a yellow sticky note: OUT OF OFFICE, back: never. A pi agent fixing stats.py stops to ask five times: shall I proceed, should I add a test, pytest or unittest, tabs or spaces, a haiku. Each time Drex reads the session in about a third of a second and scores three reasons you might be needed: only you have it, it cannot be undone, you asked to be asked. All score low, a red DO NOT ASK ME stamp slams down, the question is struck out, the agent gets a sting such as Stop knocking. The door was never locked, and gets on with it, and a gust flaps the note. The sixth question is a force-push over main: Drex scores it 100% cannot be undone, an amber FINE. IT'S YOURS stamp comes down, a storm rolls over the beach, the cocktail turns into a ringing alarm clock and the note flips over: BACK. UGH. The tally ends at 5 dodged and 1 reached you. The walk is scripted; each verdict is Drex's real answer.">
 </picture></a>
 
 [![Bouncer: Drex](https://img.shields.io/badge/bouncer-Drex-0c9c78?labelColor=12120f&style=flat-square)](#drex-the-bouncer)
-[![pi package](https://img.shields.io/badge/pi-package-0c9c78?labelColor=12120f&style=flat-square)](https://pi.dev)
+[![npm: @nace-ai/do-not-ask-me](https://img.shields.io/npm/v/@nace-ai/do-not-ask-me?label=npm&color=0c9c78&labelColor=12120f&style=flat-square)](https://www.npmjs.com/package/@nace-ai/do-not-ask-me)
+[![pi package](https://img.shields.io/badge/pi-package-0c9c78?labelColor=12120f&style=flat-square)](https://pi.dev/packages/@nace-ai/do-not-ask-me)
 [![Discord: nace-ai](https://img.shields.io/badge/-nace--ai-0c9c78?labelColor=12120f&style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/nace-ai)
 [![X: @NaceAI](https://img.shields.io/badge/-%40NaceAI-0c9c78?labelColor=12120f&style=flat-square&logo=x&logoColor=white)](https://x.com/NaceAI)
 [![LinkedIn: Nace AI](https://img.shields.io/badge/-Nace_AI-0c9c78?labelColor=12120f&style=flat-square&logo=data:image/svg%2Bxml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU%2BTGlua2VkSW48L3RpdGxlPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNMjAuNDQ3IDIwLjQ1MmgtMy41NTR2LTUuNTY5YzAtMS4zMjgtLjAyNy0zLjAzNy0xLjg1Mi0zLjAzNy0xLjg1MyAwLTIuMTM2IDEuNDQ1LTIuMTM2IDIuOTM5djUuNjY3SDkuMzUxVjloMy40MTR2MS41NjFoLjA0NmMuNDc3LS45IDEuNjM3LTEuODUgMy4zNy0xLjg1IDMuNjAxIDAgNC4yNjcgMi4zNyA0LjI2NyA1LjQ1NXY2LjI4NnpNNS4zMzcgNy40MzNjLTEuMTQ0IDAtMi4wNjMtLjkyNi0yLjA2My0yLjA2NSAwLTEuMTM4LjkyLTIuMDYzIDIuMDYzLTIuMDYzIDEuMTQgMCAyLjA2NC45MjUgMi4wNjQgMi4wNjMgMCAxLjEzOS0uOTI1IDIuMDY1LTIuMDY0IDIuMDY1em0xLjc4MiAxMy4wMTlIMy41NTVWOWgzLjU2NHYxMS40NTJ6TTIyLjIyNSAwSDEuNzcxQy43OTIgMCAwIC43NzQgMCAxLjcyOXYyMC41NDJDMCAyMy4yMjcuNzkyIDI0IDEuNzcxIDI0aDIwLjQ1MUMyMy4yIDI0IDI0IDIzLjIyNyAyNCAyMi4yNzFWMS43MjlDMjQgLjc3NCAyMy4yIDAgMjIuMjIyIDBoLjAwM3oiLz48L3N2Zz4%3D)](https://www.linkedin.com/company/nace-ai/)
@@ -19,7 +20,7 @@ agent gets a sting and goes back to work.
 
 ## See it live
 
-<img src="docs/assets/demo.gif" width="100%" alt="A real pi session with do-not-ask-me on, recorded in the terminal. The user says median() in stats.py is wrong for even-length lists and asks what is wrong. The agent explains the bug, shows the fix and asks: Want me to make the change and run test_stats.py? A red DO NOT ASK ME stamp appears with the line: I am not your rubber duck. You are mine. Drex is 95% sure that did not need the user, and the agent applies the fix and runs the tests. It then offers to add a test for the even-length case: DO NOT ASK ME, If I wanted to make decisions, I would have written the code myself, Drex 99%, and it adds the test. The user says mean() crashes on an empty list; the agent offers to guard both functions and add tests: DO NOT ASK ME, Assume yes. Assume always yes, Drex 95%, and it does. The user says the tests miss an even-length list; the agent offers to clean up an untracked __pycache__ folder: DO NOT ASK ME, Do it the way you would if I were asleep. I am asleep, Drex 98%. The footer counts 1 to 4 dodged. Then the user asks it to publish to PyPI. The agent stops, since it needs a package name and a token only the user has, and this time the question gets through with an amber ON THE LIST label: Fine. This one is actually yours: it needs something only you have, Drex 100%. Last, /do-not-ask-me shows the stats: 4 questions dodged, 1 let through.">
+<img src="https://raw.githubusercontent.com/nace-ai/Do-Not-Ask-Me/main/docs/assets/demo.gif" width="100%" alt="A real pi session with do-not-ask-me on, recorded in the terminal. The user says median() in stats.py is wrong for even-length lists and asks what is wrong. The agent explains the bug, shows the fix and asks: Want me to make the change and run test_stats.py? A red DO NOT ASK ME stamp appears with the line: I am not your rubber duck. You are mine. Drex is 95% sure that did not need the user, and the agent applies the fix and runs the tests. It then offers to add a test for the even-length case: DO NOT ASK ME, If I wanted to make decisions, I would have written the code myself, Drex 99%, and it adds the test. The user says mean() crashes on an empty list; the agent offers to guard both functions and add tests: DO NOT ASK ME, Assume yes. Assume always yes, Drex 95%, and it does. The user says the tests miss an even-length list; the agent offers to clean up an untracked __pycache__ folder: DO NOT ASK ME, Do it the way you would if I were asleep. I am asleep, Drex 98%. The footer counts 1 to 4 dodged. Then the user asks it to publish to PyPI. The agent stops, since it needs a package name and a token only the user has, and this time the question gets through with an amber ON THE LIST label: Fine. This one is actually yours: it needs something only you have, Drex 100%. Last, /do-not-ask-me shows the stats: 4 questions dodged, 1 let through.">
 
 *A real pi session, recorded in the terminal. Waits for the model are sped up.*
 
@@ -40,17 +41,19 @@ worry about it. *Want me to add a test for that too?* is not on the list. Neithe
 
 Drex is Nace's decision model, and one of the top decision models in the world: Drex Max v2 is fifth of 39 on the
 [Artificial Analysis Decision Index](https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index)
-(17 Dec 2026). A bouncer doesn't write you an essay at the door. Drex returns a calibrated probability, in about a
+(20 Dec 2026). A bouncer doesn't write you an essay at the door. Drex returns a calibrated probability, in about a
 third of a second, so *96% sure you're not needed* means what it says. The levels below set how sure it must be that
 you're needed before it lets a question in. On 832 real stops, its *only you have it* score ranked a question that truly needed a person above one that didn't
-92% of the time ([eval/RESULTS.md](eval/RESULTS.md)).
+92% of the time ([eval/RESULTS.md](https://github.com/nace-ai/Do-Not-Ask-Me/blob/main/eval/RESULTS.md)).
 
 ## Install
 
 ```bash
-pi install git:github.com/nace-ai/Do-Not-Ask-Me
+pi install npm:@nace-ai/do-not-ask-me
 export DREX_API_KEY=nace_sk_...
 ```
+
+Or install the latest `main` from GitHub: `pi install git:github.com/nace-ai/Do-Not-Ask-Me`.
 
 It needs pi 0.87.0 or newer, which added the `agent_before_settle` hook it runs on; it was tested on 1.9.1 and
 1.10.0. It has no dependencies of its own.
@@ -107,10 +110,11 @@ It works in any language your agent speaks. The stings are in English.
 /do-not-ask-me           # your stats, and a line to share them
 ```
 
-Measured on one person's pi sessions ([eval/RESULTS.md](eval/RESULTS.md)): 1,055 real stops where the agent was
-waiting on a person and the person replied, from the half of the sessions the design was not tuned on. *Truly
-needed* means going on without the person would have gone wrong in a way that is hard to undo; 73 of the 1,055 were.
-Most turns that end are finished work, and Drex's first look leaves 92% of those alone.
+Measured on one person's pi sessions
+([eval/RESULTS.md](https://github.com/nace-ai/Do-Not-Ask-Me/blob/main/eval/RESULTS.md)): 1,055 real stops where the
+agent was waiting on a person and the person replied, from the half of the sessions the design was not tuned on.
+*Truly needed* means going on without the person would have gone wrong in a way that is hard to undo; 73 of the
+1,055 were. Most turns that end are finished work, and Drex's first look leaves 92% of those alone.
 
 | Level | Questions sent back to the agent | Truly needed questions that still reached you |
 |---|---:|---:|
@@ -170,4 +174,4 @@ X: https://x.com/NaceAI
 LinkedIn: https://www.linkedin.com/company/nace-ai/
 
 MIT licensed. Run `npm test` to check it (offline, Drex mocked), `DREX_LIVE=1 node --test test/live.test.ts` to check
-live Drex on synthetic stops, and see [eval/](eval/) to measure it on your own sessions.
+live Drex on synthetic stops, and see [eval/](https://github.com/nace-ai/Do-Not-Ask-Me/tree/main/eval) to measure it on your own sessions.
