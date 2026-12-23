@@ -5,7 +5,7 @@
 
 [![Bouncer: Drex](https://img.shields.io/badge/bouncer-Drex-0c9c78?labelColor=12120f&style=flat-square)](#drex-the-bouncer)
 [![npm: @nace-ai/do-not-ask-me](https://img.shields.io/npm/v/@nace-ai/do-not-ask-me?label=npm&color=0c9c78&labelColor=12120f&style=flat-square)](https://www.npmjs.com/package/@nace-ai/do-not-ask-me)
-[![pi package](https://img.shields.io/badge/pi-package-0c9c78?labelColor=12120f&style=flat-square)](https://pi.dev/packages/@nace-ai/do-not-ask-me)
+[![On pi.dev, with its downloads a month](https://img.shields.io/npm/dm/%40nace-ai%2Fdo-not-ask-me?label=pi.dev&labelColor=12120f&color=0c9c78&style=flat-square)](https://pi.dev/packages/@nace-ai/do-not-ask-me)
 [![Discord: nace-ai](https://img.shields.io/badge/-nace--ai-0c9c78?labelColor=12120f&style=flat-square&logo=discord&logoColor=white)](https://discord.com/invite/nace-ai)
 [![X: @NaceAI](https://img.shields.io/badge/-%40NaceAI-0c9c78?labelColor=12120f&style=flat-square&logo=x&logoColor=white)](https://x.com/NaceAI)
 [![LinkedIn: Nace AI](https://img.shields.io/badge/-Nace_AI-0c9c78?labelColor=12120f&style=flat-square&logo=data:image/svg%2Bxml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU%2BTGlua2VkSW48L3RpdGxlPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNMjAuNDQ3IDIwLjQ1MmgtMy41NTR2LTUuNTY5YzAtMS4zMjgtLjAyNy0zLjAzNy0xLjg1Mi0zLjAzNy0xLjg1MyAwLTIuMTM2IDEuNDQ1LTIuMTM2IDIuOTM5djUuNjY3SDkuMzUxVjloMy40MTR2MS41NjFoLjA0NmMuNDc3LS45IDEuNjM3LTEuODUgMy4zNy0xLjg1IDMuNjAxIDAgNC4yNjcgMi4zNyA0LjI2NyA1LjQ1NXY2LjI4NnpNNS4zMzcgNy40MzNjLTEuMTQ0IDAtMi4wNjMtLjkyNi0yLjA2My0yLjA2NSAwLTEuMTM4LjkyLTIuMDYzIDIuMDYzLTIuMDYzIDEuMTQgMCAyLjA2NC45MjUgMi4wNjQgMi4wNjMgMCAxLjEzOS0uOTI1IDIuMDY1LTIuMDY0IDIuMDY1em0xLjc4MiAxMy4wMTlIMy41NTVWOWgzLjU2NHYxMS40NTJ6TTIyLjIyNSAwSDEuNzcxQy43OTIgMCAwIC43NzQgMCAxLjcyOXYyMC41NDJDMCAyMy4yMjcuNzkyIDI0IDEuNzcxIDI0aDIwLjQ1MUMyMy4yIDI0IDI0IDIzLjIyNyAyNCAyMi4yNzFWMS43MjlDMjQgLjc3NCAyMy4yIDAgMjIuMjIyIDBoLjAwM3oiLz48L3N2Zz4%3D)](https://www.linkedin.com/company/nace-ai/)
@@ -53,7 +53,7 @@ pi install npm:@nace-ai/do-not-ask-me
 export DREX_API_KEY=nace_sk_...
 ```
 
-Or install the latest `main` from GitHub: `pi install git:github.com/nace-ai/Do-Not-Ask-Me`.
+It's listed on pi.dev: [@nace-ai/do-not-ask-me](https://pi.dev/packages/@nace-ai/do-not-ask-me). Or install the latest `main` from GitHub: `pi install git:github.com/nace-ai/Do-Not-Ask-Me`.
 
 It needs pi 0.87.0 or newer, which added the `agent_before_settle` hook it runs on; it was tested on 1.9.1 and
 1.10.0. It has no dependencies of its own.
