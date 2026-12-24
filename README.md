@@ -39,9 +39,9 @@ guest list, and only three kinds of question are on it:
 Not on the list? Out it goes. The agent gets a sting and gets back to work, and you never see the question, let alone
 worry about it. *Want me to add a test for that too?* is not on the list. Neither is *want me to apply the fix?*
 
-Drex is Nace's decision model, and one of the top decision models in the world: Drex Max v2 is fifth of 39 on the
+Drex is Nace's decision model, and the #1 decision model in the world right now: Drex Max v2.5 is first of 42 on the
 [Artificial Analysis Decision Index](https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index)
-(20 Dec 2026). A bouncer doesn't write you an essay at the door. Drex returns a calibrated probability, in about a
+(24 Dec 2026). A bouncer doesn't write you an essay at the door. Drex returns a calibrated probability, in about a
 third of a second, so *96% sure you're not needed* means what it says. The levels below set how sure it must be that
 you're needed before it lets a question in. On 832 real stops, its *only you have it* score ranked a question that truly needed a person above one that didn't
 92% of the time ([eval/RESULTS.md](https://github.com/nace-ai/Do-Not-Ask-Me/blob/main/eval/RESULTS.md)).
